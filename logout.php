@@ -1,5 +1,6 @@
 <?php
 session_start();
 session_destroy();
-header("Location: login.php");
+// Hapus .php pada location
+header("Location: login");
 exit;
