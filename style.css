@@ -1,0 +1,201 @@
+/* Import Font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  /* Mencegah scroll menyamping */
+  background-color: #f4f6f9;
+}
+
+/* --- LAYOUT WRAPPER --- */
+#wrapper {
+  display: flex;
+  width: 100%;
+  transition: all 0.3s;
+  position: relative;
+  /* Penting untuk konteks tumpukan */
+}
+
+/* --- SIDEBAR CONFIGURATION --- */
+#sidebar-wrapper {
+  min-height: 100vh;
+  width: 17rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  /* Lapisan Paling Atas (Di atas Navbar) */
+  height: 100%;
+  background-color: #1e1e2d;
+  /* Warna Gelap */
+  color: #fff;
+  transition: margin 0.3s ease-in-out, box-shadow 0.3s;
+
+  /* Default: Tersembunyi di Mobile (Margin Kiri Negatif) */
+  margin-left: -17rem;
+}
+
+/* Judul Sidebar */
+#sidebar-wrapper .sidebar-heading {
+  padding: 1.25rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #151521;
+  /* Sedikit lebih gelap dari sidebar */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 70px;
+  /* Samakan tinggi dengan navbar */
+}
+
+/* Container Menu */
+#sidebar-wrapper .list-group {
+  width: 17rem;
+  padding: 1rem 0;
+}
+
+/* --- ITEM MENU (PERBAIKAN WARNA) --- */
+#sidebar-wrapper .list-group-item {
+  background-color: transparent;
+  color: #aeb7c2;
+  /* Warna abu terang (Mudah dibaca) */
+  border: none;
+  padding: 0.9rem 1.5rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+
+/* Efek Hover */
+#sidebar-wrapper .list-group-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  padding-left: 1.8rem;
+  /* Animasi geser */
+}
+
+/* Efek Aktif */
+#sidebar-wrapper .list-group-item.active {
+  background-color: #2b2b40;
+  color: #ffffff;
+  font-weight: 600;
+  border-left: 3px solid #0d6efd;
+  /* Garis Biru */
+}
+
+/* Ikon */
+#sidebar-wrapper .list-group-item i {
+  margin-right: 10px;
+  width: 20px;
+  text-align: center;
+}
+
+/* Label Kategori (Admin Area) */
+.sidebar-category {
+  color: #6c757d;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin: 1.5rem 0 0.5rem 0;
+  padding: 0 1.5rem;
+}
+
+/* Menu Logout */
+.menu-logout {
+  color: #ff6b6b !important;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* --- KONTEN UTAMA --- */
+#page-content-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  transition: margin 0.3s ease-in-out;
+}
+
+/* --- RESPONSIVE LOGIC (PERBAIKAN UTAMA) --- */
+
+/* TAMPILAN DESKTOP (Layar > 768px) */
+@media (min-width: 768px) {
+  #sidebar-wrapper {
+    margin-left: 0;
+    /* Sidebar Muncul Default */
+    box-shadow: none;
+    /* Tidak perlu bayangan di desktop */
+  }
+
+  #page-content-wrapper {
+    margin-left: 17rem;
+    /* Konten geser ke kanan */
+    width: calc(100% - 17rem);
+  }
+
+  /* Jika tombol toggle ditekan di Desktop -> Sembunyikan Sidebar */
+  body.sb-sidenav-toggled #sidebar-wrapper {
+    margin-left: -17rem;
+  }
+
+  body.sb-sidenav-toggled #page-content-wrapper {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+/* TAMPILAN MOBILE (Layar < 768px) */
+@media (max-width: 768px) {
+  #sidebar-wrapper {
+    margin-left: -17rem;
+    /* Sidebar Tersembunyi Default */
+  }
+
+  #page-content-wrapper {
+    margin-left: 0;
+    /* Konten Full Width */
+    width: 100%;
+  }
+
+  /* Jika tombol toggle ditekan di Mobile -> Munculkan Sidebar */
+  body.sb-sidenav-toggled #sidebar-wrapper {
+    margin-left: 0;
+    /* Bayangan untuk menggelapkan konten belakang */
+    box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Backdrop Hitam (Teknik ::before pada wrapper) */
+  body.sb-sidenav-toggled #wrapper::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    /* Gelap transparan */
+    z-index: 9990;
+    /* Di bawah sidebar (9999), di atas konten */
+    backdrop-filter: blur(2px);
+    /* Efek blur opsional */
+  }
+
+  /* Cegah scroll pada body saat menu terbuka */
+  body.sb-sidenav-toggled {
+    overflow: hidden;
+  }
+}
+
+/* Navbar Dashboard */
+.navbar-dashboard {
+  height: 70px;
+  background: #ffffff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  z-index: 1030;
+  /* Standar Bootstrap navbar */
+}

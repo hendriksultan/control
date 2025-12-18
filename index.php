@@ -1,114 +1,159 @@
 <?php
-// 1. Ubah path koneksi ke folder config
 include 'config/koneksi.php';
 
 // Cek Login
 if (!isset($_SESSION['login'])) {
-  // 2. Hapus ekstensi .php pada redirect
   header("Location: login");
   exit;
 }
-
-// Logika Update Status (Tidak ada perubahan, tetap sama)
-if (isset($_POST['update_status'])) {
-  $id_jadwal = $_POST['id'];
-  $status_baru = $_POST['status'];
-  $catatan = $_POST['catatan'];
-
-  $query = "UPDATE jadwal SET status='$status_baru', catatan='$catatan' WHERE id='$id_jadwal'";
-  mysqli_query($koneksi, $query);
-}
 ?>
 
 <?php
-// 3. Set Judul dan Panggil Komponen Header
-$title = "Jadwal Kontrol Aset";
+$title = "Dashboard";
 include 'components/header.php';
-
-// 4. Panggil Komponen Navbar
 include 'components/navbar.php';
 ?>
 
-<div class="container">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h3>📅 Dashboard Pengecekan</h3>
-    <a href="asset" class="btn btn-sm btn-success">+ Jadwal Baru</a>
+<style>
+  /* --- CSS BARU UNTUK CARD DASHBOARD --- */
+  .card-stat {
+    border: none;
+    border-radius: 15px;
+    /* Sudut lebih membulat */
+    position: relative;
+    overflow: hidden;
+    /* Agar ikon background tidak keluar card */
+    transition: transform 0.3s ease;
+    color: white;
+  }
+
+  .card-stat:hover {
+    transform: translateY(-5px);
+    /* Efek melayang saat dihover */
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+  }
+
+  /* Warna Gradasi Modern */
+  .bg-gradient-blue {
+    background: linear-gradient(45deg, #4e54c8, #8f94fb);
+  }
+
+  .bg-gradient-purple {
+    background: linear-gradient(45deg, #6a11cb, #2575fc);
+  }
+
+  .bg-gradient-orange {
+    background: linear-gradient(45deg, #ff9966, #ff5e62);
+  }
+
+  .bg-gradient-green {
+    background: linear-gradient(45deg, #11998e, #38ef7d);
+  }
+
+  /* Ikon Besar di Background */
+  .card-icon-bg {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 4rem;
+    opacity: 0.2;
+    /* Transparan */
+    color: white;
+  }
+
+  .stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.9;
+  }
+
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+  }
+</style>
+
+<div class="mt-4 container-fluid">
+
+  <div class="d-flex align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0 text-dark">Dashboard Overview</h4>
+      <p class="text-muted small mb-0">Ringkasan data aset dan status pemeliharaan.</p>
+    </div>
   </div>
 
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle">
-          <thead class="table-dark text-center">
-            <tr>
-              <th style="width: 15%">Tanggal</th>
-              <th style="width: 20%">Aset & Lokasi</th>
-              <th style="width: 15%">Status Saat Ini</th>
-              <th>Update Laporan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php
-            $sql = "SELECT jadwal.*, aset.nama_barang, aset.lokasi 
-                      FROM jadwal 
-                      JOIN aset ON jadwal.id_aset = aset.id 
-                      ORDER BY jadwal.tanggal_cek ASC";
-            $result = mysqli_query($koneksi, $sql);
+  <div class="row g-4 mb-5">
 
-            if (mysqli_num_rows($result) == 0) {
-              echo "<tr><td colspan='4' class='text-center'>Belum ada jadwal pengecekan.</td></tr>";
-            }
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat bg-gradient-purple h-100 shadow-sm">
+        <div class="card-body position-relative">
+          <div class="stat-label">Total Aset</div>
+          <div class="stat-value">
+            <?= mysqli_num_rows(mysqli_query($koneksi, "SELECT id FROM aset")); ?>
+          </div>
+          <i class="bi bi-box-seam card-icon-bg"></i>
+        </div>
+      </div>
+    </div>
 
-            while ($row = mysqli_fetch_assoc($result)) {
-              $warna_status = match ($row['status']) {
-                'Selesai' => 'bg-success',
-                'Perlu Perbaikan' => 'bg-danger',
-                'Sedang Dicek' => 'bg-info',
-                default => 'bg-secondary'
-              };
-            ?>
-              <tr>
-                <td class="text-center">
-                  <strong><?= date('d M Y', strtotime($row['tanggal_cek'])); ?></strong>
-                </td>
-                <td>
-                  <div class="fw-bold"><?= $row['nama_barang']; ?></div>
-                  <small class="text-muted"><i class="bi bi-geo-alt"></i> <?= $row['lokasi']; ?></small>
-                </td>
-                <td class="text-center">
-                  <span class="badge <?= $warna_status; ?> fs-6"><?= $row['status']; ?></span>
-                </td>
-                <td>
-                  <form method="POST" class="row g-2">
-                    <input type="hidden" name="id" value="<?= $row['id']; ?>">
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat bg-gradient-blue h-100 shadow-sm">
+        <div class="card-body position-relative">
+          <div class="stat-label">Total Jadwal</div>
+          <div class="stat-value">
+            <?= mysqli_num_rows(mysqli_query($koneksi, "SELECT id FROM jadwal")); ?>
+          </div>
+          <i class="bi bi-calendar-event card-icon-bg"></i>
+        </div>
+      </div>
+    </div>
 
-                    <div class="col-md-7">
-                      <input type="text" name="catatan" class="form-control form-control-sm"
-                        placeholder="Catatan teknisi..." value="<?= $row['catatan']; ?>">
-                    </div>
-                    <div class="col-md-3">
-                      <select name="status" class="form-select form-select-sm">
-                        <option value="Belum Dicek" <?= $row['status'] == 'Belum Dicek' ? 'selected' : ''; ?>>Pending</option>
-                        <option value="Sedang Dicek" <?= $row['status'] == 'Sedang Dicek' ? 'selected' : ''; ?>>Proses</option>
-                        <option value="Selesai" <?= $row['status'] == 'Selesai' ? 'selected' : ''; ?>>Aman</option>
-                        <option value="Perlu Perbaikan" <?= $row['status'] == 'Perlu Perbaikan' ? 'selected' : ''; ?>>Rusak</option>
-                      </select>
-                    </div>
-                    <div class="col-md-2">
-                      <button type="submit" name="update_status" class="btn btn-primary btn-sm w-100">Simpan</button>
-                    </div>
-                  </form>
-                </td>
-              </tr>
-            <?php } ?>
-          </tbody>
-        </table>
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat bg-gradient-orange h-100 shadow-sm">
+        <div class="card-body position-relative">
+          <div class="stat-label">Perlu Perbaikan</div>
+          <div class="stat-value">
+            <?= mysqli_num_rows(mysqli_query($koneksi, "SELECT id FROM jadwal WHERE status='Perlu Perbaikan'")); ?>
+          </div>
+          <i class="bi bi-exclamation-triangle card-icon-bg"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-3">
+      <div class="card card-stat bg-gradient-green h-100 shadow-sm">
+        <div class="card-body position-relative">
+          <div class="stat-label">Selesai (Aman)</div>
+          <div class="stat-value">
+            <?= mysqli_num_rows(mysqli_query($koneksi, "SELECT id FROM jadwal WHERE status='Selesai'")); ?>
+          </div>
+          <i class="bi bi-check-circle card-icon-bg"></i>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card border-0 shadow-sm rounded-4 bg-white">
+    <div class="card-body p-4 d-flex align-items-center">
+      <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3 text-primary">
+        <i class="bi bi-info-circle-fill fs-4"></i>
+      </div>
+      <div>
+        <h5 class="fw-bold text-dark mb-1">Selamat Datang, Admin!</h5>
+        <p class="text-muted mb-0 small">
+          Anda berada di halaman Dashboard. Untuk melihat detail jadwal dan melakukan update status pengecekan, silakan buka menu
+          <a href="jadwal" class="text-decoration-none fw-bold text-primary">Jadwal Kontrol</a>.
+        </p>
       </div>
     </div>
   </div>
-</div>
 
+</div>
+<br><br>
 <?php
-// 6. Panggil Komponen Footer (Script & Penutup Body)
 include 'components/footer.php';
 ?>

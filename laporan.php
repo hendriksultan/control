@@ -1,9 +1,10 @@
 <?php
-include 'config/koneksi.php'; // 1. Path koneksi disesuaikan
+include 'config/koneksi.php';
+include 'components/header.php';
 
 // Cek Login
 if (!isset($_SESSION['login'])) {
-  header("Location: login"); // 2. Hapus .php
+  header("Location: login");
   exit;
 }
 
@@ -11,7 +12,7 @@ if (!isset($_SESSION['login'])) {
 $tgl_awal = "";
 $tgl_akhir = "";
 
-if (isset($_GET['filter'])) {
+if (isset($_GET['filter']) && !empty($_GET['tgl_awal']) && !empty($_GET['tgl_akhir'])) {
   $tgl_awal = $_GET['tgl_awal'];
   $tgl_akhir = $_GET['tgl_akhir'];
 
@@ -29,11 +30,11 @@ if (isset($_GET['filter'])) {
 ?>
 
 <?php
-// 3. Panggil Komponen Header & Navbar
 $title = "Laporan Aset Sekolah";
-include 'components/header.php';
 include 'components/navbar.php';
 ?>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
   .flatpickr-input {
@@ -43,60 +44,65 @@ include 'components/navbar.php';
 
   /* --- CSS KHUSUS CETAK (PRINT) --- */
   @media print {
-
-    /* 1. Reset Margin Halaman */
     @page {
       size: auto;
-      margin: 15mm;
+      margin: 10mm;
     }
 
-    /* 2. Hilangkan elemen yang tidak perlu */
+    /* Margin kertas */
+
+    /* Sembunyikan elemen navigasi saat print */
     .no-print,
     .navbar,
     .btn,
-    form {
+    form,
+    #sidebar-wrapper,
+    footer {
       display: none !important;
     }
 
-    /* 3. Paksa Container menjadi lebar penuh (100%) */
+    /* Reset Layout agar full width di kertas */
     body,
-    .container,
-    .row,
-    .col-md-12 {
+    #page-content-wrapper,
+    .container-fluid,
+    .card,
+    .card-body {
       width: 100% !important;
-      max-width: 100% !important;
       margin: 0 !important;
       padding: 0 !important;
       background-color: white !important;
+      border: none !important;
+      box-shadow: none !important;
     }
 
-    /* 4. Perjelas Tabel */
+    /* Tabel Hitam Putih untuk Print */
+    .table-responsive {
+      overflow: visible !important;
+      display: block !important;
+    }
+
     .table {
       width: 100% !important;
       border-collapse: collapse !important;
-      font-size: 12pt;
+      font-size: 11pt;
       color: #000 !important;
     }
 
-    /* Border tabel harus hitam pekat */
-    .table-bordered th,
-    .table-bordered td {
+    .table th,
+    .table td {
       border: 1px solid #000 !important;
-      padding: 8px !important;
+      padding: 6px !important;
     }
 
-    /* Header Tabel */
     thead {
       display: table-header-group;
     }
 
-    /* Agar warna background tetap muncul */
-    * {
-      -webkit-print-color-adjust: exact !important;
-      print-color-adjust: exact !important;
+    tr {
+      page-break-inside: avoid;
     }
 
-    /* Header Laporan (Kop) lebih rapi */
+    /* Header Laporan Khusus Print */
     .header-laporan {
       margin-bottom: 20px;
       border-bottom: 2px solid #000;
@@ -105,110 +111,114 @@ include 'components/navbar.php';
   }
 </style>
 
-<div class="container mt-4">
+<div class="mt-4 container-fluid">
 
   <div class="text-center mb-4 header-laporan">
-    <h3 class="fw-bold text-uppercase mb-1">Laporan Kontrol Aset Teknologi</h3>
+    <h4 class="fw-bold text-uppercase mb-1">Laporan Kontrol Aset Teknologi</h4>
     <h5 class="fw-normal mb-1">SD Muhammad Al-Unaizy</h5>
 
     <?php if (!empty($tgl_awal) && !empty($tgl_akhir)): ?>
-      <p class="mb-0">Periode: <b><?= date('d M Y', strtotime($tgl_awal)); ?></b> s/d <b><?= date('d M Y', strtotime($tgl_akhir)); ?></b></p>
+      <p class="mb-0">Periode: <b><?= tgl_indo($tgl_awal); ?></b> s/d <b><?= tgl_indo($tgl_akhir); ?></b></p>
     <?php else: ?>
-      <p class="mb-0">Periode: <b>Semua Riwayat</b></p>
+      <p class="mb-0">Periode: <b>Semua Riwayat Data</b></p>
     <?php endif; ?>
 
-    <p class="text-muted small fst-italic mb-0">Dicetak pada: <?= date('d F Y H:i'); ?></p>
+    <p class="text-muted small fst-italic mb-0 no-print">Dicetak pada: <?= tgl_indo(date('Y-m-d')); ?> Pukul <?= date('H:i'); ?> WIB</p>
   </div>
 
   <div class="card shadow-sm mb-4 no-print border-0">
-    <div class="card-body bg-white rounded">
+    <div class="card-body bg-white rounded py-3">
       <form method="GET" class="row g-3 align-items-end">
-
         <div class="col-md-3">
           <label class="form-label small fw-bold text-secondary">Dari Tanggal</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white text-primary"><i class="bi bi-calendar-event"></i></span>
-            <input type="text" name="tgl_awal" class="form-control datepicker" placeholder="Pilih Tanggal..." value="<?= $tgl_awal; ?>" required>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white text-primary border-end-0"><i class="bi bi-calendar-event"></i></span>
+            <input type="text" name="tgl_awal" class="form-control datepicker border-start-0 ps-0" placeholder="Pilih Tanggal..." value="<?= $tgl_awal; ?>" required>
           </div>
         </div>
-
         <div class="col-md-3">
           <label class="form-label small fw-bold text-secondary">Sampai Tanggal</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white text-primary"><i class="bi bi-calendar-check"></i></span>
-            <input type="text" name="tgl_akhir" class="form-control datepicker" placeholder="Pilih Tanggal..." value="<?= $tgl_akhir; ?>" required>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white text-primary border-end-0"><i class="bi bi-calendar-check"></i></span>
+            <input type="text" name="tgl_akhir" class="form-control datepicker border-start-0 ps-0" placeholder="Pilih Tanggal..." value="<?= $tgl_akhir; ?>" required>
           </div>
         </div>
 
-        <div class="col-md-6 d-flex gap-2">
-          <button type="submit" name="filter" class="btn btn-primary">
-            <i class="bi bi-filter"></i> Tampilkan
-          </button>
-          <a href="laporan" class="btn btn-outline-secondary">Reset</a>
-          <button type="button" onclick="window.print()" class="btn btn-success ms-auto shadow-sm">
-            <i class="bi bi-printer"></i> Cetak PDF
-          </button>
-        </div>
+        <div class="col-md-6 d-flex gap-2 flex-wrap">
+          <button type="submit" name="filter" class="btn btn-primary btn-sm px-3"> <i class="bi bi-filter"></i> Tampilkan </button>
 
+          <a href="laporan" class="btn btn-outline-secondary btn-sm">Reset</a>
+
+          <button type="button" onclick="window.print()" class="btn btn-dark btn-sm ms-auto"><i class="bi bi-printer"></i> Cetak PDF</button>
+        </div>
       </form>
     </div>
   </div>
-
-  <div class="">
+  <div class="table-responsive">
     <table class="table table-bordered border-dark align-middle w-100">
       <thead class="table-light text-center border-dark" style="background-color: #f8f9fa !important;">
         <tr>
           <th width="5%">No</th>
-          <th width="15%">Tanggal</th>
+          <th width="15%">Tanggal Cek</th>
           <th>Nama Aset</th>
           <th>Lokasi</th>
           <th width="15%">Status</th>
-          <th>Catatan</th>
+          <th>Catatan / Keterangan</th>
         </tr>
       </thead>
       <tbody>
         <?php
         $result = mysqli_query($koneksi, $sql);
         $no = 1;
-
         if (mysqli_num_rows($result) > 0) {
           while ($row = mysqli_fetch_assoc($result)) {
             $status = $row['status'];
+            // Styling status sederhana untuk layar (bukan print)
+            $badgeClass = match ($status) {
+              'Selesai' => 'text-success',
+              'Perlu Perbaikan' => 'text-danger',
+              'Sedang Dicek' => 'text-info',
+              default => 'text-dark'
+            };
         ?>
             <tr>
               <td class="text-center"><?= $no++; ?></td>
-              <td class="text-center"><?= date('d/m/Y', strtotime($row['tanggal_cek'])); ?></td>
+              <td class="text-center"><?= tgl_indo($row['tanggal_cek']); ?></td>
               <td class="fw-bold"><?= $row['nama_barang']; ?></td>
               <td><?= $row['lokasi']; ?></td>
-              <td class="text-center">
-                <span class="fw-bold text-uppercase small"><?= $status; ?></span>
+              <td class="text-center fw-bold <?= $badgeClass; ?>">
+                <?= $status; ?>
               </td>
-              <td><?= empty($row['catatan']) ? '-' : $row['catatan']; ?></td>
+              <td class="text-wrap" style="min-width: 200px;">
+                <?= empty($row['catatan']) ? '-' : $row['catatan']; ?>
+              </td>
             </tr>
         <?php
           }
         } else {
-          echo "<tr><td colspan='6' class='text-center py-4 text-muted fst-italic'>Tidak ada data.</td></tr>";
+          echo "<tr><td colspan='6' class='text-center py-4 text-muted fst-italic'>Tidak ada data pada periode ini.</td></tr>";
         }
         ?>
       </tbody>
     </table>
   </div>
 
-  <div class="mt-5 d-flex justify-content-end break-inside-avoid">
+  <div class="mt-5 d-flex justify-content-end" style="page-break-inside: avoid;">
     <div class="text-center" style="width: 250px;">
-      <p>Tertanda,</p>
-      <br><br><br><br>
-      <p class="fw-bold text-decoration-underline">_______________________</p>
-      <p class="mb-0">Kasie IT</p>
+      <p class="mb-5">Mengetahui,<br>Kasie IT</p> <br>
+      <p class="fw-bold text-decoration-underline mb-0">_______________________</p>
     </div>
   </div>
 </div>
 
 <?php
-// 6. Panggil Komponen Footer (Sudah memuat library JS)
+// Opsi: Sembunyikan footer copyright saat di halaman laporan agar print bersih
+$sembunyikan_copyright = true;
 include 'components/footer.php';
 ?>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/id.js"></script>
 
 <script>
   flatpickr(".datepicker", {
